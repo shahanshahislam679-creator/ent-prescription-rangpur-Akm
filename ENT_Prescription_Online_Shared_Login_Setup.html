@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ডাঃ মোঃ আকিমুল ইসলাম মোহন — প্রফেশনাল ENT ই-প্রেসক্রিপশন</title>
+  <style>
+    :root {
+      --primary: #0b5d4c;
+      --primary-dark: #073f33;
+      --primary-light: #e6f4f1;
+      --accent: #0f4c81;
+      --accent-light: #ebf3fa;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --danger: #dc2626;
+      --bg: #eef2f6;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans Bengali", "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    /* Top Control Bar */
+    .topbar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .topbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .role-badge {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+
+    button, select, input, textarea {
+      font-family: inherit;
+      font-size: 13.5px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    button {
+      padding: 8px 14px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-dark { background: #1e293b; color: #fff; }
+    .btn-light { background: #e2e8f0; color: var(--text); }
+    .btn-danger { background: var(--danger); color: #fff; padding: 4px 8px; font-size: 12px; }
+
+    /* Main Workspace */
+    .workspace {
+      max-width: 1320px;
+      margin: 18px auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    /* Left Panel (Assistant & Records) */
+    .sidebar {
+      background: #fff;
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+    }
+    .panel-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0 0 10px 0;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--primary-light);
+    }
+    .sidebar input, .sidebar select {
+      width: 100%;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+    }
+    .patient-records {
+      max-height: 360px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-top: 8px;
+    }
+    .record-item {
+      padding: 10px;
+      border-bottom: 1px solid #e2e8f0;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+    .record-item:hover { background: var(--primary-light); }
+    .record-item:last-child { border-bottom: none; }
+    .record-meta { font-size: 11.5px; color: var(--muted); }
+
+    /* A4 Prescription Sheet */
+    .sheet {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      background: #fff;
+      padding: 13mm 14mm;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.09);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Header */
+    .rx-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 3px solid var(--primary);
+      padding-bottom: 10px;
+    }
+    .doc-bn h1 {
+      margin: 0;
+      font-size: 22px;
+      color: var(--primary);
+    }
+    .doc-bn p {
+      margin: 2px 0;
+      font-size: 12.5px;
+      color: #334155;
+      font-weight: 500;
+    }
+    .doc-en {
+      text-align: right;
+      font-size: 12px;
+      color: #334155;
+    }
+    .doc-en h2 {
+      margin: 0 0 3px 0;
+      font-size: 15px;
+      color: var(--accent);
+    }
+    .chamber-tag {
+      display: inline-block;
+      margin-top: 5px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1px solid #99d5c9;
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Patient Info Grid */
+    .patient-box {
+      display: grid;
+      grid-template-columns: 2fr 0.7fr 0.8fr 1.1fr 1fr 0.8fr;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin: 10px 0;
+    }
+    .p-field label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .p-field input, .p-field select {
+      width: 100%;
+      border: none;
+      border-bottom: 1px dashed #94a3b8;
+      background: transparent;
+      border-radius: 0;
+      padding: 3px 2px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Two-column Prescription Body */
+    .rx-grid {
+      display: grid;
+      grid-template-columns: 35% 65%;
+      gap: 14px;
+      flex: 1;
+      margin-top: 4px;
+    }
+    .left-col {
+      border-right: 1.5px solid var(--border);
+      padding-right: 12px;
+    }
+    .sec-head {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 3px;
+      margin: 10px 0 6px;
+    }
+    .sec-head:first-child { margin-top: 0; }
+    .plain-area {
+      width: 100%;
+      border: 1px solid #e2e8f0;
+      border-radius: 5px;
+      padding: 6px;
+      min-height: 56px;
+      resize: vertical;
+      font-size: 12.5px;
+    }
+
+    /* Search Autocomplete */
+    .search-wrap {
+      position: relative;
+      margin-bottom: 8px;
+      background: #f8fafc;
+      padding: 8px;
+      border: 1px dashed var(--primary);
+      border-radius: 6px;
+    }
+    .search-wrap.test-wrap {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+    .search-wrap input {
+      width: 100%;
+      padding: 7px 10px;
+      background: #fff;
+    }
+    .dropdown {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      top: 42px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+      z-index: 150;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      display: none;
+    }
+    .drop-item {
+      padding: 8px 10px;
+      font-size: 13px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+    }
+    .drop-item:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .test-wrap .drop-item:hover {
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+
+    /* Tests List */
+    .inv-list {
+      list-style: none;
+      padding: 0;
+      margin: 4px 0 8px 0;
+    }
+    .inv-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 0;
+      border-bottom: 1px dotted #cbd5e1;
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    /* Right Column Rx */
+    .rx-mark {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+    .rx-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .rx-table th, .rx-table td {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 6px 4px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    .rx-table th {
+      background: #f1f5f9;
+      font-size: 11.5px;
+      color: #334155;
+    }
+    .rx-table td input {
+      width: 100%;
+      padding: 4px 6px;
+      font-size: 12.5px;
+    }
+    .med-title {
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    /* Footer */
+    .rx-footer {
+      border-top: 2px solid var(--primary);
+      padding-top: 8px;
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      font-size: 11.5px;
+      color: #334155;
+    }
+    .sig-area {
+      text-align: center;
+      min-width: 200px;
+    }
+    .sig-line {
+      border-top: 1px solid #0f172a;
+      margin-top: 34px;
+      padding-top: 4px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    @media (max-width: 1150px) {
+      .workspace { grid-template-columns: 1fr; }
+      .sheet { width: 100%; min-height: auto; }
+    }
+
+    /* Print Mode */
+    @media print {
+      body { background: #fff; }
+      .topbar, .sidebar, .no-print { display: none !important; }
+      .workspace { display: block; margin: 0; padding: 0; }
+      .sheet {
+        box-shadow: none;
+        margin: 0;
+        width: 100%;
+        min-height: 290mm;
+        padding: 8mm 10mm;
+      }
+      .p-field input, .p-field select, .plain-area, .rx-table td input {
+        border: none !important;
+        background: transparent !important;
+        padding: 1px 0 !important;
+        resize: none;
+      }
+      .patient-box { background: #fff; border: 1px solid #94a3b8; }
+    }
+  </style>
+</head>
+<body>
+
+
+  <!-- Shared online login -->
+  <div id="cloudLogin" style="position:fixed;inset:0;z-index:9999;background:#eef2f6;display:flex;align-items:center;justify-content:center;padding:18px;">
+    <div style="background:#fff;max-width:420px;width:100%;padding:24px;border-radius:14px;box-shadow:0 8px 30px #0002;">
+      <h2 style="margin:0 0 8px;color:#0b5d4c;">ENT Prescription — Online Login</h2>
+      <p style="margin:0 0 16px;color:#475569;font-size:13px;">ডাক্তার ও অ্যাসিস্ট্যান্ট একই লগইন ব্যবহার করবেন।</p>
+      <label style="display:block;margin:8px 0 4px;font-weight:700;">একই ইমেইল / ইউজার আইডি</label>
+      <input id="cloudEmail" type="email" autocomplete="username" placeholder="আপনার Firebase login email"
+        style="width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:7px;">
+      <label style="display:block;margin:12px 0 4px;font-weight:700;">পাসওয়ার্ড</label>
+      <input id="cloudPassword" type="password" autocomplete="current-password" placeholder="পাসওয়ার্ড"
+        style="width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:7px;">
+      <button id="cloudLoginBtn" class="btn-primary" style="width:100%;margin-top:16px;padding:11px;">লগইন করুন</button>
+      <p id="cloudLoginMessage" style="font-size:12px;color:#b91c1c;margin:12px 0 0;"></p>
+      <p style="font-size:11px;color:#64748b;margin:12px 0 0;">প্রথমবার চালুর আগে Firebase সেটআপ ও নিরাপত্তা Rules প্রকাশ করতে হবে।</p>
+    </div>
+  </div>
+  <div id="cloudStatus" class="no-print" style="position:fixed;right:10px;bottom:10px;z-index:500;background:#073f33;color:white;padding:7px 11px;border-radius:20px;font-size:12px;">অনলাইন সংযোগ: অপেক্ষমাণ</div>
+
+  <!-- Top Navigation & Role Bar -->
+  <div class="topbar no-print">
+    <div class="topbar-group">
+      <span class="role-badge" id="roleIndicator">মোড: ডক্টর ও অ্যাসিস্ট্যান্ট প্যানেল</span>
+      <select id="roleSelect" onchange="switchRole()">
+        <option value="both">ফুল অ্যাক্সেস (ডক্টর + অ্যাসিস্ট্যান্ট)</option>
+        <option value="assistant">অ্যাসিস্ট্যান্ট মোড (রোগী এন্ট্রি ও প্রিন্ট)</option>
+        <option value="doctor">ডক্টর মোড (ওষুধ ও টেস্ট)</option>
+      </select>
+      <button class="btn-primary" onclick="savePatientRecord()">রোগীর তথ্য সেভ করুন</button>
+      <button class="btn-light" onclick="newPrescription()">নতুন প্রেসক্রিপশন</button>
+      <button class="btn-danger" onclick="window.entCloudLogout && window.entCloudLogout()">লগআউট</button>
+    </div>
+    <div class="topbar-group">
+      <button class="btn-dark" onclick="window.print()">প্রিন্ট / PDF সেভ</button>
+      <button class="btn-accent" onclick="exportBackup()">ডাটা ব্যাকআপ (JSON)</button>
+      <button class="btn-light" onclick="document.getElementById('importFile').click()">ডাটা রিস্টোর</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+    </div>
+  </div>
+
+  <div class="workspace">
+    <!-- Left Sidebar: Saved Patient Records & Quick Add -->
+    <aside class="sidebar no-print">
+      <h3 class="panel-title">সংরক্ষিত রোগীর তালিকা (<span id="recordCount">0</span>)</h3>
+      <input type="text" id="patientSearch" placeholder="রোগীর নাম, মোবাইল বা আইডি খুঁজুন..." oninput="renderRecords()" />
+      <div class="patient-records" id="patientRecordsList"></div>
+
+      <h3 class="panel-title" style="margin-top:16px;">কাস্টম ওষুধ / টেস্ট যোগ করুন</h3>
+      <input type="text" id="customMedInput" placeholder="নতুন ওষুধের নাম লিখুন..." />
+      <button class="btn-primary" style="width:100%; margin-bottom:10px;" onclick="addCustomMedToDB()">ওষুধ ডাটাবেজে যোগ করুন</button>
+
+      <input type="text" id="customTestInput" placeholder="নতুন টেস্টের নাম লিখুন..." />
+      <button class="btn-accent" style="width:100%;" onclick="addCustomTestToDB()">টেস্ট ডাটাবেজে যোগ করুন</button>
+    </aside>
+
+    <!-- Main Printable A4 Prescription Sheet -->
+    <div class="sheet" id="prescriptionSheet">
+      <div>
+        <!-- Doctor Header -->
+        <header class="rx-header">
+          <div class="doc-bn">
+            <h1>ডাঃ মোঃ আকিমুল ইসলাম মোহন</h1>
+            <p>নাক-কান-গলা রোগ বিশেষজ্ঞ ও হেড-নেক সার্জন</p>
+            <p>রংপুর মেডিকেল কলেজ হাসপাতাল, রংপুর</p>
+            <div class="chamber-tag">পপুলার ডায়াগনস্টিক সেন্টার লিঃ, রংপুর — ভবন ৩, রুম ৩০৫</div>
+          </div>
+          <div class="doc-en">
+            <h2>ENT &amp; Head-Neck Specialist</h2>
+            <p><strong>Chamber:</strong> Popular Diagnostic Centre Ltd.</p>
+            <p>Building-3, Room-305, Rangpur</p>
+            <p><strong>Mobile:</strong> 01843786648 | <strong>WhatsApp:</strong> 01921897195</p>
+            <p><strong>Assistant:</strong> 01886786648</p>
+          </div>
+        </header>
+
+        <!-- Patient Info Bar -->
+        <section class="patient-box">
+          <div class="p-field">
+            <label>রোগীর নাম (Patient Name)</label>
+            <input type="text" id="pName" placeholder="পূর্ণ নাম লিখুন" />
+          </div>
+          <div class="p-field">
+            <label>বয়স (Age)</label>
+            <input type="text" id="pAge" placeholder="৩২ বছর" />
+          </div>
+          <div class="p-field">
+            <label>লিঙ্গ (Sex)</label>
+            <select id="pSex">
+              <option value="পুরুষ">পুরুষ</option>
+              <option value="মহিলা">মহিলা</option>
+              <option value="শিশু">শিশু</option>
+            </select>
+          </div>
+          <div class="p-field">
+            <label>মোবাইল (Mobile)</label>
+            <input type="text" id="pPhone" placeholder="017XXXXXXXX" />
+          </div>
+          <div class="p-field">
+            <label>তারিখ (Date)</label>
+            <input type="date" id="pDate" />
+          </div>
+          <div class="p-field">
+            <label>ID / সিরিয়াল</label>
+            <input type="text" id="pId" placeholder="ENT-01" />
+          </div>
+        </section>
+
+        <!-- Prescription Body -->
+        <main class="rx-grid">
+          <!-- Left Clinical Column -->
+          <div class="left-col">
+            <div class="sec-head">মূল সমস্যা (Chief Complaints - C/C)</div>
+            <textarea id="pCC" class="plain-area" placeholder="যেমন: নাক বন্ধ, সাইনাস ব্যথা, কানে পুঁজ, গলা ব্যথা..."></textarea>
+
+            <div class="sec-head">পরীক্ষা-নিরীক্ষা (O/E &amp; Vitals)</div>
+            <textarea id="pOE" class="plain-area" placeholder="BP: , Pulse: , Ear/Nose/Throat findings..."></textarea>
+
+            <div class="sec-head">প্রয়োজনীয় টেস্ট (Investigations)</div>
+            <div class="search-wrap test-wrap no-print" id="testSearchBox">
+              <input type="text" id="testSearchInput" placeholder="টেস্টের প্রথম অক্ষর লিখুন (৫৫+ টেস্ট)..." autocomplete="off" />
+              <div class="dropdown" id="testDropdown"></div>
+            </div>
+            <ul class="inv-list" id="selectedTestsList"></ul>
+
+            <div class="sec-head">পরামর্শ ও ফলো-আপ (Advice)</div>
+            <textarea id="pAdvice" class="plain-area" placeholder="কুসুম গরম পানির ভাপ নেবেন, ঠান্ডা ও ধুলাবালি এড়িয়ে চলবেন..."></textarea>
+          </div>
+
+          <!-- Right Medicine Column -->
+          <div>
+            <div class="rx-mark">℞</div>
+
+            <div class="search-wrap no-print" id="medSearchBox">
+              <input type="text" id="medSearchInput" placeholder="ওষুধের প্রথম অক্ষর লিখুন (১১০+ ENT ওষুধ)..." autocomplete="off" />
+              <div class="dropdown" id="medDropdown"></div>
+            </div>
+
+            <table class="rx-table">
+              <thead>
+                <tr>
+                  <th style="width:6%;">#</th>
+                  <th style="width:40%;">ওষুধের নাম (Medicine)</th>
+                  <th style="width:20%;">মাত্রা (Dose)</th>
+                  <th style="width:14%;">দিন (Days)</th>
+                  <th style="width:15%;">নির্দেশনা</th>
+                  <th class="no-print" style="width:5%;"></th>
+                </tr>
+              </thead>
+              <tbody id="rxMedBody"></tbody>
+            </table>
+          </div>
+        </main>
+      </div>
+
+      <!-- Footer -->
+      <footer class="rx-footer">
+        <div>
+          <strong>চেম্বার:</strong> পপুলার ডায়াগনস্টিক সেন্টার লিঃ, রংপুর (ভবন ৩, রুম ৩০৫) • সিরিয়াল: ০১৮৮৬৭৮৬৮৪৮<br/>
+          <span>পরবর্তী সাক্ষাতের সময় পূর্বের ব্যবস্থাপত্র ও রিপোর্ট অবশ্যই সঙ্গে আনবেন।</span>
+        </div>
+        <div class="sig-area">
+          <div class="sig-line">ডাঃ মোঃ আকিমুল ইসলাম মোহন</div>
+          <div>নাক-কান-গলা রোগ বিশেষজ্ঞ ও হেড-নেক সার্জন</div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import { getFirestore, doc, onSnapshot, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    // Firebase Console থেকে নিজের Web App config এখানে বসাতে হবে।
+    const firebaseConfig = {
+      apiKey: "PASTE_YOUR_API_KEY",
+      authDomain: "PASTE_YOUR_PROJECT.firebaseapp.com",
+      projectId: "PASTE_YOUR_PROJECT_ID",
+      storageBucket: "PASTE_YOUR_PROJECT.firebasestorage.app",
+      messagingSenderId: "PASTE_YOUR_SENDER_ID",
+      appId: "PASTE_YOUR_APP_ID"
+    };
+
+    const loginBox = document.getElementById("cloudLogin");
+    const loginMessage = document.getElementById("cloudLoginMessage");
+    const statusBox = document.getElementById("cloudStatus");
+    const loginBtn = document.getElementById("cloudLoginBtn");
+    let auth, db, sharedUnsubscribe = null, applyingCloudData = false, saveTimer = null;
+    let cloudReady = false;
+
+    const configReady = Object.values(firebaseConfig).every(v =>
+      typeof v === "string" && v.length > 0 && !v.startsWith("PASTE_")
+    );
+
+    if (!configReady) {
+      loginMessage.textContent = "Firebase সংযোগ এখনো সেটআপ করা হয়নি। নিচের নির্দেশনা অনুসরণ করে Firebase config বসান।";
+      statusBox.textContent = "অনলাইন সংযোগ: সেটআপ বাকি";
+      loginBtn.disabled = true;
+      loginBtn.style.opacity = ".5";
+    } else {
+      const app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+
+      loginBtn.addEventListener("click", async () => {
+        const email = document.getElementById("cloudEmail").value.trim();
+        const password = document.getElementById("cloudPassword").value;
+        if (!email || !password) {
+          loginMessage.textContent = "ইমেইল ও পাসওয়ার্ড লিখুন।";
+          return;
+        }
+        loginBtn.disabled = true;
+        loginMessage.textContent = "লগইন হচ্ছে...";
+        try {
+          await signInWithEmailAndPassword(auth, email, password);
+          loginMessage.textContent = "";
+        } catch (err) {
+          loginMessage.textContent = "লগইন হয়নি। ইমেইল/পাসওয়ার্ড ও Firebase সেটিংস পরীক্ষা করুন। (" + err.code + ")";
+        } finally {
+          loginBtn.disabled = false;
+        }
+      });
+
+      onAuthStateChanged(auth, user => {
+        if (!user) {
+          loginBox.style.display = "flex";
+          statusBox.textContent = "অনলাইন সংযোগ: লগইন প্রয়োজন";
+          if (sharedUnsubscribe) sharedUnsubscribe();
+          sharedUnsubscribe = null;
+          cloudReady = false;
+          return;
+        }
+        loginBox.style.display = "none";
+        statusBox.textContent = "অনলাইন সংযোগ: যুক্ত হচ্ছে...";
+        const sharedRef = doc(db, "entSharedWorkspace", "main");
+        if (sharedUnsubscribe) sharedUnsubscribe();
+        sharedUnsubscribe = onSnapshot(sharedRef, snap => {
+          if (snap.exists()) {
+            const data = snap.data();
+            applyingCloudData = true;
+            localStorage.setItem("mohan_ent_patients", JSON.stringify(data.patients || []));
+            localStorage.setItem("mohan_ent_custom_meds", JSON.stringify(data.customMeds || []));
+            localStorage.setItem("mohan_ent_custom_tests", JSON.stringify(data.customTests || []));
+            if (typeof renderRecords === "function") renderRecords();
+            applyingCloudData = false;
+          }
+          cloudReady = true;
+          statusBox.textContent = "অনলাইন: সিঙ্ক চালু";
+        }, err => {
+          statusBox.textContent = "সিঙ্ক সমস্যা";
+          console.error("Firestore listener:", err);
+        });
+      });
+
+      window.entCloudSave = async function(payload) {
+        if (!auth.currentUser || !cloudReady || applyingCloudData) return;
+        try {
+          await setDoc(doc(db, "entSharedWorkspace", "main"), {
+            ...payload,
+            updatedAt: serverTimestamp(),
+            updatedBy: auth.currentUser.uid
+          });
+          statusBox.textContent = "অনলাইন: সেভ হয়েছে";
+        } catch (err) {
+          statusBox.textContent = "সেভ হয়নি — সংযোগ/Rules দেখুন";
+          console.error("Cloud save:", err);
+        }
+      };
+      window.entCloudLogout = () => signOut(auth);
+    }
+  </script>
+
+  <script>
+    const DEFAULT_MEDICINES = [
+      "Tab. Fexofenadine 120 mg", "Tab. Fexofenadine 180 mg", "Syp. Fexofenadine 30 mg/5ml",
+      "Tab. Cetirizine 10 mg", "Syp. Cetirizine 5 mg/5ml", "Tab. Levocetirizine 5 mg",
+      "Tab. Loratadine 10 mg", "Tab. Desloratadine 5 mg", "Tab. Bilastine 20 mg",
+      "Tab. Rupatadine 10 mg", "Tab. Ebastine 10 mg", "Tab. Mizolastine 10 mg",
+      "Tab. Chlorpheniramine Maleate 4 mg", "Syp. Chlorpheniramine Maleate",
+      "Tab. Hydroxyzine 25 mg", "Tab. Ketotifen 1 mg", "Syp. Ketotifen 1 mg/5ml",
+      "Tab. Montelukast 10 mg", "Tab. Montelukast 5 mg (Chewable)", "Tab. Montelukast 4 mg (Chewable)",
+      "Nasal Spray: Mometasone Furoate 50 mcg", "Nasal Spray: Fluticasone Furoate 27.5 mcg",
+      "Nasal Spray: Fluticasone Propionate 50 mcg", "Nasal Spray: Azelastine + Fluticasone",
+      "Nasal Spray: Budesonide 64 mcg", "Nasal Spray: Triamcinolone Acetonide",
+      "Nasal Spray: Beclomethasone Dipropionate", "Nasal Spray: Oxymetazoline 0.05%",
+      "Nasal Spray: Xylometazoline 0.1%", "Nasal Drop: Xylometazoline 0.1% (Adult)",
+      "Nasal Drop: Xylometazoline 0.05% (Pediatric)", "Nasal Drop: Oxymetazoline 0.025% (Pediatric)",
+      "Nasal Drop: Normal Saline 0.9% (Sodium Chloride)", "Nasal Spray: Isotonic Sea Water",
+      "Nasal Spray: Hypertonic Saline", "Nasal Ointment: Mupirocin 2%",
+      "Nasal Ointment: Neomycin + Bacitracin", "Nasal Gel: Liquid Paraffin + White Soft Paraffin",
+      "Ear Drop: Ciprofloxacin 0.3%", "Ear Drop: Ciprofloxacin + Dexamethasone",
+      "Ear Drop: Ofloxacin 0.3%", "Ear Drop: Gentamicin 0.3%",
+      "Ear Drop: Gentamicin + Hydrocortisone", "Ear Drop: Neomycin + Polymyxin B + Hydrocortisone",
+      "Ear Drop: Chloramphenicol 5%", "Ear Drop: Clotrimazole 1% (Antifungal)",
+      "Ear Drop: Clotrimazole + Beclomethasone", "Ear Drop: Betamethasone 0.1%",
+      "Ear Drop: Paradichlorobenzene + Benzocaine + Chlorbutol (Wax Softener)",
+      "Ear Drop: Sodium Bicarbonate 5% (Wax Dissolving)", "Ear Drop: Olive Oil (Warm)",
+      "Ear Drop: Acetic Acid 2% in Alcohol", "Ear Drop: Ichthammol Glycerine 10%",
+      "Cap. Amoxicillin 500 mg", "Cap. Amoxicillin 250 mg", "Syp. Amoxicillin 125 mg/5ml",
+      "Tab. Amoxicillin 500 mg + Clavulanic Acid 125 mg", "Tab. Amoxicillin 875 mg + Clavulanic Acid 125 mg",
+      "Syp. Amoxicillin + Clavulanic Acid", "Cap. Flucloxacillin 500 mg",
+      "Syp. Flucloxacillin 125 mg/5ml", "Tab. Cefuroxime Axetil 250 mg",
+      "Tab. Cefuroxime Axetil 500 mg", "Syp. Cefuroxime Axetil 125 mg/5ml",
+      "Tab. Cefuroxime 500 mg + Clavulanic Acid 125 mg", "Cap. Cefixime 200 mg",
+      "Cap. Cefixime 400 mg", "Syp. Cefixime 100 mg/5ml", "Cap. Cefpodoxime 200 mg",
+      "Syp. Cefpodoxime 40 mg/5ml", "Cap. Cephradine 500 mg", "Syp. Cephradine 125 mg/5ml",
+      "Tab. Azithromycin 500 mg", "Syp. Azithromycin 200 mg/5ml", "Tab. Clarithromycin 500 mg",
+      "Tab. Erythromycin 500 mg", "Tab. Ciprofloxacin 500 mg", "Tab. Levofloxacin 500 mg",
+      "Tab. Levofloxacin 750 mg", "Tab. Moxifloxacin 400 mg", "Tab. Phenoxymethyl Penicillin 250 mg",
+      "Cap. Clindamycin 300 mg", "Cap. Doxycycline 100 mg", "Tab. Metronidazole 400 mg",
+      "Tab. Paracetamol 500 mg", "Tab. Paracetamol 665 mg (XR)", "Syp. Paracetamol 120 mg/5ml",
+      "Tab. Paracetamol 500 mg + Caffeine 65 mg", "Tab. Ibuprofen 400 mg", "Syp. Ibuprofen 100 mg/5ml",
+      "Tab. Naproxen 250 mg", "Tab. Naproxen 500 mg", "Tab. Naproxen 500 mg + Esomeprazole 20 mg",
+      "Tab. Diclofenac Potassium 50 mg", "Tab. Aceclofenac 100 mg", "Tab. Etoricoxib 60 mg",
+      "Tab. Etoricoxib 90 mg", "Tab. Ketorolac 10 mg", "Tab. Prednisolone 5 mg",
+      "Tab. Prednisolone 10 mg", "Tab. Prednisolone 20 mg", "Tab. Deflazacort 6 mg",
+      "Tab. Methylprednisolone 8 mg", "Tab. Serratiopeptidase 10 mg",
+      "Gargle: Povidone-Iodine 1%", "Gargle / Spray: Benzydamine Hydrochloride 0.15%",
+      "Lozenges: Flurbiprofen 8.75 mg", "Lozenges: Amylmetacresol + Dichlorobenzyl Alcohol",
+      "Oral Gel: Miconazole 2%", "Oral Drops: Nystatin",
+      "Tab. Carbocisteine 375 mg", "Syp. Carbocisteine 250 mg/5ml",
+      "Tab. Bromhexine 8 mg", "Syp. Bromhexine 4 mg/5ml",
+      "Tab. Ambroxol 30 mg", "Syp. Ambroxol 15 mg/5ml", "Tab. Acetylcysteine 600 mg (Effervescent)",
+      "Syp. Dextromethorphan + Pseudoephedrine + Triprolidine", "Syp. Guaifenesin + Levomenthol",
+      "Tab. Betahistine Dihydrochloride 8 mg", "Tab. Betahistine Dihydrochloride 16 mg",
+      "Tab. Betahistine Dihydrochloride 24 mg", "Tab. Cinnarizine 25 mg",
+      "Tab. Cinnarizine 20 mg + Dimenhydrinate 40 mg", "Tab. Prochlorperazine 5 mg",
+      "Tab. Meclizine 25 mg + Pyridoxine 50 mg", "Tab. Piracetam 800 mg",
+      "Cap. Esomeprazole 20 mg", "Cap. Esomeprazole 40 mg", "Cap. Omeprazole 20 mg",
+      "Tab. Pantoprazole 20 mg", "Tab. Rabeprazole 20 mg", "Tab. Domperidone 10 mg",
+      "Tab. Vitamin B1 + B6 + B12", "Tab. Vitamin C 250 mg (Chewable)", "Tab. Zinc Sulfate 20 mg"
+    ];
+
+    const DEFAULT_TESTS = [
+      "Pure Tone Audiometry (PTA)", "Tympanometry / Impedance Audiometry",
+      "BERA (Brainstem Evoked Response Audiometry)", "ASSR (Auditory Steady-State Response)",
+      "Otoacoustic Emissions (OAE)", "Speech Audiometry",
+      "Eustachian Tube Function (ETF) Test", "Video Otoscopy / Oto-endoscopy",
+      "Caloric Test (Vestibular Function)", "Videonystagmography (VNG)",
+      "Dix-Hallpike Positional Test", "Ear Swab for Gram Stain & C/S",
+      "Ear Swab for Fungal Stain (KOH) & Culture", "X-Ray Mastoid (Townes View)",
+      "X-Ray Mastoid (Lateral Oblique View)", "HRCT of Temporal Bone",
+      "MRI of Brain & Internal Auditory Canal (IAC) with Contrast",
+      "Diagnostic Nasal Endoscopy (DNE)", "X-Ray PNS (Occipitomental / OM View)",
+      "X-Ray Nasal Bone (Lateral View)", "X-Ray Nasopharynx (Lateral View)",
+      "CT Scan of PNS (Coronal & Axial View)", "CT Scan of PNS with Contrast",
+      "MRI of Nose & Paranasal Sinuses", "Skin Prick Allergy Test",
+      "Serum Total IgE", "Absolute Eosinophil Count (AEC)",
+      "Nasal Smear for Eosinophil", "Nasal Swab for C/S",
+      "Saccharin Mucociliary Clearance Test", "Indirect Laryngoscopy (IDL)",
+      "Flexible Fiberoptic Nasopharyngolaryngoscopy (FOL)",
+      "Direct Laryngoscopy (DL) & Biopsy", "Videostroboscopy",
+      "X-Ray Soft Tissue Neck (Lateral View)", "X-Ray Soft Tissue Neck (AP View)",
+      "Barium Swallow X-Ray of Esophagus", "CT Scan of Neck with Contrast",
+      "MRI of Neck with Contrast", "Ultrasonography (USG) of Neck & Thyroid",
+      "Ultrasonography (USG) of Salivary Glands (Parotid / Submandibular)",
+      "FNAC (Fine Needle Aspiration Cytology) of Neck Swelling",
+      "FNAC of Thyroid Nodule", "Core Needle Biopsy & Histopathology",
+      "Throat Swab for C/S", "Throat Swab for KLB (Diphtheria)",
+      "Polysomnography (Overnight Sleep Study)", "CBC with ESR",
+      "Blood Grouping & Rh Typing", "RBS (Random Blood Sugar)",
+      "FBS & 2 Hours ABF", "HbA1c", "Serum Creatinine", "SGPT (ALT)",
+      "TSH, FT3, FT4 (Thyroid Profile)", "Anti-TPO Antibody",
+      "BT, CT (Bleeding & Clotting Time)", "PT with INR & APTT",
+      "HBsAg (Screening)", "Anti-HCV", "Chest X-Ray (PA View)", "ECG (12 Lead)"
+    ];
+
+    const customMeds = JSON.parse(localStorage.getItem("mohan_ent_custom_meds") || "[]");
+    const customTests = JSON.parse(localStorage.getItem("mohan_ent_custom_tests") || "[]");
+    let medicineDB = [...new Set([...DEFAULT_MEDICINES, ...customMeds])];
+    let testDB = [...new Set([...DEFAULT_TESTS, ...customTests])];
+
+    let currentMeds = [];
+    let currentTests = [];
+    let currentEditingKey = null;
+
+    document.getElementById("pDate").valueAsDate = new Date();
+
+    function switchRole() {
+      const role = document.getElementById("roleSelect").value;
+      const badge = document.getElementById("roleIndicator");
+      const medBox = document.getElementById("medSearchBox");
+      const testBox = document.getElementById("testSearchBox");
+
+      if (role === "assistant") {
+        badge.textContent = "মোড: অ্যাসিস্ট্যান্ট (রোগীর তথ্য এন্ট্রি ও প্রিন্ট)";
+        medBox.style.opacity = "0.5";
+        testBox.style.opacity = "0.5";
+        medBox.style.pointerEvents = "none";
+        testBox.style.pointerEvents = "none";
+      } else if (role === "doctor") {
+        badge.textContent = "মোড: ডক্টর (প্রেসক্রিপশন ও চিকিৎসা)";
+        medBox.style.opacity = "1";
+        testBox.style.opacity = "1";
+        medBox.style.pointerEvents = "auto";
+        testBox.style.pointerEvents = "auto";
+      } else {
+        badge.textContent = "মোড: ডক্টর ও অ্যাসিস্ট্যান্ট প্যানেল";
+        medBox.style.opacity = "1";
+        testBox.style.opacity = "1";
+        medBox.style.pointerEvents = "auto";
+        testBox.style.pointerEvents = "auto";
+      }
+    }
+
+    function setupAutocomplete(inputEl, dropdownEl, sourceArray, onSelectCallback) {
+      inputEl.addEventListener("input", () => {
+        const q = inputEl.value.trim().toLowerCase();
+        dropdownEl.innerHTML = "";
+        if (!q) {
+          dropdownEl.style.display = "none";
+          return;
+        }
+        const startsWith = sourceArray.filter(item => item.toLowerCase().startsWith(q));
+        const contains = sourceArray.filter(item => !item.toLowerCase().startsWith(q) && item.toLowerCase().includes(q));
+        const results = [...startsWith, ...contains].slice(0, 25);
+
+        if (results.length === 0) {
+          dropdownEl.style.display = "none";
+          return;
+        }
+
+        results.forEach(item => {
+          const div = document.createElement("div");
+          div.className = "drop-item";
+          div.textContent = item;
+          div.onclick = () => {
+            onSelectCallback(item);
+            inputEl.value = "";
+            dropdownEl.style.display = "none";
+            inputEl.focus();
+          };
+          dropdownEl.appendChild(div);
+        });
+        dropdownEl.style.display = "block";
+      });
+    }
+
+    function addMedicineToRx(name) {
+      let defaultDose = "১+০+১";
+      let defaultDays = "৭ দিন";
+      let defaultNote = "খাবার পর";
+
+      if (name.startsWith("Nasal Spray") || name.startsWith("Nasal Drop")) {
+        defaultDose = "২ স্প্রে/ফোঁটা × ২ বার";
+        defaultDays = "১ মাস";
+        defaultNote = "উভয় নাকে";
+      } else if (name.startsWith("Ear Drop")) {
+        defaultDose = "৩ ফোঁটা × ৩ বার";
+        defaultDays = "৭ দিন";
+        defaultNote = "আক্রান্ত কানে";
+      } else if (name.startsWith("Gargle")) {
+        defaultDose = "দিনে ৩-৪ বার";
+        defaultDays = "৭ দিন";
+        defaultNote = "গড়গড়া করবেন";
+      }
+
+      currentMeds.push({ name, dose: defaultDose, days: defaultDays, note: defaultNote });
+      renderRxMeds();
+    }
+
+    function renderRxMeds() {
+      const tbody = document.getElementById("rxMedBody");
+      tbody.innerHTML = currentMeds.map((m, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><div class="med-title">${m.name}</div></td>
+          <td><input type="text" value="${m.dose}" oninput="currentMeds[${idx}].dose = this.value" /></td>
+          <td><input type="text" value="${m.days}" oninput="currentMeds[${idx}].days = this.value" /></td>
+          <td><input type="text" value="${m.note}" oninput="currentMeds[${idx}].note = this.value" /></td>
+          <td class="no-print"><button class="btn-danger" onclick="removeRxMed(${idx})">×</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function removeRxMed(idx) {
+      currentMeds.splice(idx, 1);
+      renderRxMeds();
+    }
+
+    function addTestToRx(testName) {
+      if (!currentTests.includes(testName)) {
+        currentTests.push(testName);
+        renderRxTests();
+      }
+    }
+
+    function renderRxTests() {
+      const ul = document.getElementById("selectedTestsList");
+      ul.innerHTML = currentTests.map((t, idx) => `
+        <li>
+          <span>• ${t}</span>
+          <button class="btn-danger no-print" onclick="removeRxTest(${idx})">×</button>
+        </li>
+      `).join("");
+    }
+
+    function removeRxTest(idx) {
+      currentTests.splice(idx, 1);
+      renderRxTests();
+    }
+
+    function addCustomMedToDB() {
+      const val = document.getElementById("customMedInput").value.trim();
+      if (!val) return;
+      if (!medicineDB.includes(val)) {
+        medicineDB.unshift(val);
+        customMeds.unshift(val);
+        localStorage.setItem("mohan_ent_custom_meds", JSON.stringify(customMeds));
+        syncToCloud();
+      }
+      addMedicineToRx(val);
+      document.getElementById("customMedInput").value = "";
+    }
+
+    function addCustomTestToDB() {
+      const val = document.getElementById("customTestInput").value.trim();
+      if (!val) return;
+      if (!testDB.includes(val)) {
+        testDB.unshift(val);
+        customTests.unshift(val);
+        localStorage.setItem("mohan_ent_custom_tests", JSON.stringify(customTests));
+        syncToCloud();
+      }
+      addTestToRx(val);
+      document.getElementById("customTestInput").value = "";
+    }
+
+
+    function syncToCloud() {
+      if (typeof window.entCloudSave !== "function") return;
+      const payload = {
+        patients: getRecords(),
+        customMeds: customMeds,
+        customTests: customTests
+      };
+      window.entCloudSave(payload);
+    }
+
+    function getRecords() {
+      return JSON.parse(localStorage.getItem("mohan_ent_patients") || "[]");
+    }
+
+    function savePatientRecord() {
+      const name = document.getElementById("pName").value.trim();
+      if (!name) {
+        alert("অনুগ্রহ করে রোগীর নাম লিখুন।");
+        return;
+      }
+
+      const record = {
+        uid: currentEditingKey || Date.now().toString(),
+        name,
+        age: document.getElementById("pAge").value.trim(),
+        sex: document.getElementById("pSex").value,
+        phone: document.getElementById("pPhone").value.trim(),
+        date: document.getElementById("pDate").value,
+        pid: document.getElementById("pId").value.trim() || ("ENT-" + Math.floor(100 + Math.random() * 900)),
+        cc: document.getElementById("pCC").value,
+        oe: document.getElementById("pOE").value,
+        advice: document.getElementById("pAdvice").value,
+        meds: currentMeds,
+        tests: currentTests
+      };
+
+      let records = getRecords();
+      const existingIdx = records.findIndex(r => r.uid === record.uid);
+      if (existingIdx > -1) {
+        records[existingIdx] = record;
+      } else {
+        records.unshift(record);
+      }
+
+      localStorage.setItem("mohan_ent_patients", JSON.stringify(records));
+      syncToCloud();
+      currentEditingKey = record.uid;
+      document.getElementById("pId").value = record.pid;
+      renderRecords();
+      alert("রোগীর তথ্য ও প্রেসক্রিপশন সফলভাবে সংরক্ষিত হয়েছে!");
+    }
+
+    function loadPatientRecord(uid) {
+      const records = getRecords();
+      const rec = records.find(r => r.uid === uid);
+      if (!rec) return;
+
+      currentEditingKey = rec.uid;
+      document.getElementById("pName").value = rec.name || "";
+      document.getElementById("pAge").value = rec.age || "";
+      document.getElementById("pSex").value = rec.sex || "পুরুষ";
+      document.getElementById("pPhone").value = rec.phone || "";
+      document.getElementById("pDate").value = rec.date || "";
+      document.getElementById("pId").value = rec.pid || "";
+      document.getElementById("pCC").value = rec.cc || "";
+      document.getElementById("pOE").value = rec.oe || "";
+      document.getElementById("pAdvice").value = rec.advice || "";
+      currentMeds = JSON.parse(JSON.stringify(rec.meds || []));
+      currentTests = [...(rec.tests || [])];
+      renderRxMeds();
+      renderRxTests();
+    }
+
+    function deleteRecord(e, uid) {
+      e.stopPropagation();
+      if (!confirm("আপনি কি এই রোগীর রেকর্ড মুছে ফেলতে চান?")) return;
+      const records = getRecords().filter(r => r.uid !== uid);
+      localStorage.setItem("mohan_ent_patients", JSON.stringify(records));
+      syncToCloud();
+      renderRecords();
+    }
+
+    function renderRecords() {
+      const q = document.getElementById("patientSearch").value.trim().toLowerCase();
+      const records = getRecords();
+      document.getElementById("recordCount").textContent = records.length;
+
+      const filtered = records.filter(r =>
+        (r.name && r.name.toLowerCase().includes(q)) ||
+        (r.phone && r.phone.toLowerCase().includes(q)) ||
+        (r.pid && r.pid.toLowerCase().includes(q))
+      );
+
+      const listEl = document.getElementById("patientRecordsList");
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div style="padding:14px; text-align:center; color:#64748b; font-size:13px;">কোনো সংরক্ষিত রোগী পাওয়া যায়নি</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(r => `
+        <div class="record-item" onclick="loadPatientRecord('${r.uid}')">
+          <div>
+            <strong>${r.name}</strong> (${r.age || "-"})<br/>
+            <span class="record-meta">${r.pid} • ${r.phone || "ফোন নেই"} • ${r.date || ""}</span>
+          </div>
+          <button class="btn-danger" onclick="deleteRecord(event, '${r.uid}')">মুছুন</button>
+        </div>
+      `).join("");
+    }
+
+    function newPrescription() {
+      currentEditingKey = null;
+      document.getElementById("pName").value = "";
+      document.getElementById("pAge").value = "";
+      document.getElementById("pPhone").value = "";
+      document.getElementById("pId").value = "";
+      document.getElementById("pCC").value = "";
+      document.getElementById("pOE").value = "";
+      document.getElementById("pAdvice").value = "";
+      document.getElementById("pDate").valueAsDate = new Date();
+      currentMeds = [];
+      currentTests = [];
+      renderRxMeds();
+      renderRxTests();
+    }
+
+    function exportBackup() {
+      const data = {
+        patients: getRecords(),
+        customMeds,
+        customTests
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `ENT_Prescription_Backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data.patients) localStorage.setItem("mohan_ent_patients", JSON.stringify(data.patients));
+          if (data.customMeds) localStorage.setItem("mohan_ent_custom_meds", JSON.stringify(data.customMeds));
+          if (data.customTests) localStorage.setItem("mohan_ent_custom_tests", JSON.stringify(data.customTests));
+          renderRecords();
+          alert("ডাটা সফলভাবে ইমপোর্ট হয়েছে!");
+        } catch {
+          alert("ভুল ব্যাকআপ ফাইল।");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#medSearchBox")) document.getElementById("medDropdown").style.display = "none";
+      if (!e.target.closest("#testSearchBox")) document.getElementById("testDropdown").style.display = "none";
+    });
+
+    setupAutocomplete(document.getElementById("medSearchInput"), document.getElementById("medDropdown"), medicineDB, addMedicineToRx);
+    setupAutocomplete(document.getElementById("testSearchInput"), document.getElementById("testDropdown"), testDB, addTestToRx);
+    renderRecords();
+  </script>
+</body>
+</html>
