@@ -391,7 +391,6 @@
 </head>
 <body>
 
-
   <!-- Shared online login -->
   <div id="cloudLogin" style="position:fixed;inset:0;z-index:9999;background:#eef2f6;display:flex;align-items:center;justify-content:center;padding:18px;">
     <div style="background:#fff;max-width:420px;width:100%;padding:24px;border-radius:14px;box-shadow:0 8px 30px #0002;">
@@ -405,7 +404,7 @@
         style="width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:7px;">
       <button id="cloudLoginBtn" class="btn-primary" style="width:100%;margin-top:16px;padding:11px;">লগইন করুন</button>
       <p id="cloudLoginMessage" style="font-size:12px;color:#b91c1c;margin:12px 0 0;"></p>
-      <p style="font-size:11px;color:#64748b;margin:12px 0 0;">প্রথমবার চালুর আগে Firebase সেটআপ ও নিরাপত্তা Rules প্রকাশ করতে হবে।</p>
+      <p style="font-size:11px;color:#64748b;margin:12px 0 0;">Firebase Authentication ও Firestore Rules সক্রিয় থাকতে হবে।</p>
     </div>
   </div>
   <div id="cloudStatus" class="no-print" style="position:fixed;right:10px;bottom:10px;z-index:500;background:#073f33;color:white;padding:7px 11px;border-radius:20px;font-size:12px;">অনলাইন সংযোগ: অপেক্ষমাণ</div>
@@ -559,109 +558,98 @@
     </div>
   </div>
 
-
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
     import { getFirestore, doc, onSnapshot, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-    // Firebase Console থেকে নিজের Web App config এখানে বসাতে হবে।
     const firebaseConfig = {
-      apiKey: "PASTE_YOUR_API_KEY",
-      authDomain: "PASTE_YOUR_PROJECT.firebaseapp.com",
-      projectId: "PASTE_YOUR_PROJECT_ID",
-      storageBucket: "PASTE_YOUR_PROJECT.firebasestorage.app",
-      messagingSenderId: "PASTE_YOUR_SENDER_ID",
-      appId: "PASTE_YOUR_APP_ID"
+      apiKey: "AIzaSyDCLPkQC1NuqYK_wTN6UhO1Yvicu-fITO8",
+      authDomain: "ent-prescription-rangpur.firebaseapp.com",
+      projectId: "ent-prescription-rangpur",
+      storageBucket: "ent-prescription-rangpur.firebasestorage.app",
+      messagingSenderId: "1077041017774",
+      appId: "1:1077041017774:web:b8fc94c8db34f8105bce3f",
+      measurementId: "G-3FBDKW14LD"
     };
 
     const loginBox = document.getElementById("cloudLogin");
     const loginMessage = document.getElementById("cloudLoginMessage");
     const statusBox = document.getElementById("cloudStatus");
     const loginBtn = document.getElementById("cloudLoginBtn");
-    let auth, db, sharedUnsubscribe = null, applyingCloudData = false, saveTimer = null;
+    let auth, db, sharedUnsubscribe = null, applyingCloudData = false;
     let cloudReady = false;
 
-    const configReady = Object.values(firebaseConfig).every(v =>
-      typeof v === "string" && v.length > 0 && !v.startsWith("PASTE_")
-    );
+    const app = initializeApp(firebaseConfig);
+    auth = getAuth(app);
+    db = getFirestore(app);
 
-    if (!configReady) {
-      loginMessage.textContent = "Firebase সংযোগ এখনো সেটআপ করা হয়নি। নিচের নির্দেশনা অনুসরণ করে Firebase config বসান।";
-      statusBox.textContent = "অনলাইন সংযোগ: সেটআপ বাকি";
+    loginBtn.addEventListener("click", async () => {
+      const email = document.getElementById("cloudEmail").value.trim();
+      const password = document.getElementById("cloudPassword").value;
+      if (!email || !password) {
+        loginMessage.textContent = "ইমেইল ও পাসওয়ার্ড লিখুন।";
+        return;
+      }
       loginBtn.disabled = true;
-      loginBtn.style.opacity = ".5";
-    } else {
-      const app = initializeApp(firebaseConfig);
-      auth = getAuth(app);
-      db = getFirestore(app);
+      loginMessage.textContent = "লগইন হচ্ছে...";
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        loginMessage.textContent = "";
+      } catch (err) {
+        loginMessage.textContent = "লগইন হয়নি। ইমেইল/পাসওয়ার্ড ও Firebase সেটিংস পরীক্ষা করুন। (" + err.code + ")";
+      } finally {
+        loginBtn.disabled = false;
+      }
+    });
 
-      loginBtn.addEventListener("click", async () => {
-        const email = document.getElementById("cloudEmail").value.trim();
-        const password = document.getElementById("cloudPassword").value;
-        if (!email || !password) {
-          loginMessage.textContent = "ইমেইল ও পাসওয়ার্ড লিখুন।";
-          return;
-        }
-        loginBtn.disabled = true;
-        loginMessage.textContent = "লগইন হচ্ছে...";
-        try {
-          await signInWithEmailAndPassword(auth, email, password);
-          loginMessage.textContent = "";
-        } catch (err) {
-          loginMessage.textContent = "লগইন হয়নি। ইমেইল/পাসওয়ার্ড ও Firebase সেটিংস পরীক্ষা করুন। (" + err.code + ")";
-        } finally {
-          loginBtn.disabled = false;
-        }
-      });
-
-      onAuthStateChanged(auth, user => {
-        if (!user) {
-          loginBox.style.display = "flex";
-          statusBox.textContent = "অনলাইন সংযোগ: লগইন প্রয়োজন";
-          if (sharedUnsubscribe) sharedUnsubscribe();
-          sharedUnsubscribe = null;
-          cloudReady = false;
-          return;
-        }
-        loginBox.style.display = "none";
-        statusBox.textContent = "অনলাইন সংযোগ: যুক্ত হচ্ছে...";
-        const sharedRef = doc(db, "entSharedWorkspace", "main");
+    onAuthStateChanged(auth, user => {
+      if (!user) {
+        loginBox.style.display = "flex";
+        statusBox.textContent = "অনলাইন সংযোগ: লগইন প্রয়োজন";
         if (sharedUnsubscribe) sharedUnsubscribe();
-        sharedUnsubscribe = onSnapshot(sharedRef, snap => {
-          if (snap.exists()) {
-            const data = snap.data();
-            applyingCloudData = true;
-            localStorage.setItem("mohan_ent_patients", JSON.stringify(data.patients || []));
-            localStorage.setItem("mohan_ent_custom_meds", JSON.stringify(data.customMeds || []));
-            localStorage.setItem("mohan_ent_custom_tests", JSON.stringify(data.customTests || []));
-            if (typeof renderRecords === "function") renderRecords();
-            applyingCloudData = false;
-          }
-          cloudReady = true;
-          statusBox.textContent = "অনলাইন: সিঙ্ক চালু";
-        }, err => {
-          statusBox.textContent = "সিঙ্ক সমস্যা";
-          console.error("Firestore listener:", err);
-        });
-      });
-
-      window.entCloudSave = async function(payload) {
-        if (!auth.currentUser || !cloudReady || applyingCloudData) return;
-        try {
-          await setDoc(doc(db, "entSharedWorkspace", "main"), {
-            ...payload,
-            updatedAt: serverTimestamp(),
-            updatedBy: auth.currentUser.uid
-          });
-          statusBox.textContent = "অনলাইন: সেভ হয়েছে";
-        } catch (err) {
-          statusBox.textContent = "সেভ হয়নি — সংযোগ/Rules দেখুন";
-          console.error("Cloud save:", err);
+        sharedUnsubscribe = null;
+        cloudReady = false;
+        return;
+      }
+      loginBox.style.display = "none";
+      statusBox.textContent = "অনলাইন সংযোগ: যুক্ত হচ্ছে...";
+      const sharedRef = doc(db, "entSharedWorkspace", "main");
+      if (sharedUnsubscribe) sharedUnsubscribe();
+      sharedUnsubscribe = onSnapshot(sharedRef, snap => {
+        if (snap.exists()) {
+          const data = snap.data();
+          applyingCloudData = true;
+          localStorage.setItem("mohan_ent_patients", JSON.stringify(data.patients || []));
+          localStorage.setItem("mohan_ent_custom_meds", JSON.stringify(data.customMeds || []));
+          localStorage.setItem("mohan_ent_custom_tests", JSON.stringify(data.customTests || []));
+          if (typeof window.reloadCustomDatabases === "function") window.reloadCustomDatabases();
+          if (typeof renderRecords === "function") renderRecords();
+          applyingCloudData = false;
         }
-      };
-      window.entCloudLogout = () => signOut(auth);
-    }
+        cloudReady = true;
+        statusBox.textContent = "অনলাইন: সিঙ্ক চালু";
+      }, err => {
+        statusBox.textContent = "সিঙ্ক সমস্যা";
+        console.error("Firestore listener:", err);
+      });
+    });
+
+    window.entCloudSave = async function(payload) {
+      if (!auth.currentUser || !cloudReady || applyingCloudData) return;
+      try {
+        await setDoc(doc(db, "entSharedWorkspace", "main"), {
+          ...payload,
+          updatedAt: serverTimestamp(),
+          updatedBy: auth.currentUser.uid
+        });
+        statusBox.textContent = "অনলাইন: সেভ হয়েছে";
+      } catch (err) {
+        statusBox.textContent = "সেভ হয়নি — সংযোগ/Rules দেখুন";
+        console.error("Cloud save:", err);
+      }
+    };
+    window.entCloudLogout = () => signOut(auth);
   </script>
 
   <script>
@@ -759,10 +747,17 @@
       "HBsAg (Screening)", "Anti-HCV", "Chest X-Ray (PA View)", "ECG (12 Lead)"
     ];
 
-    const customMeds = JSON.parse(localStorage.getItem("mohan_ent_custom_meds") || "[]");
-    const customTests = JSON.parse(localStorage.getItem("mohan_ent_custom_tests") || "[]");
+    let customMeds = JSON.parse(localStorage.getItem("mohan_ent_custom_meds") || "[]");
+    let customTests = JSON.parse(localStorage.getItem("mohan_ent_custom_tests") || "[]");
     let medicineDB = [...new Set([...DEFAULT_MEDICINES, ...customMeds])];
     let testDB = [...new Set([...DEFAULT_TESTS, ...customTests])];
+
+    window.reloadCustomDatabases = function() {
+      customMeds = JSON.parse(localStorage.getItem("mohan_ent_custom_meds") || "[]");
+      customTests = JSON.parse(localStorage.getItem("mohan_ent_custom_tests") || "[]");
+      medicineDB = [...new Set([...DEFAULT_MEDICINES, ...customMeds])];
+      testDB = [...new Set([...DEFAULT_TESTS, ...customTests])];
+    };
 
     let currentMeds = [];
     let currentTests = [];
@@ -797,8 +792,9 @@
       }
     }
 
-    function setupAutocomplete(inputEl, dropdownEl, sourceArray, onSelectCallback) {
+    function setupAutocomplete(inputEl, dropdownEl, getSourceFn, onSelectCallback) {
       inputEl.addEventListener("input", () => {
+        const sourceArray = getSourceFn();
         const q = inputEl.value.trim().toLowerCase();
         dropdownEl.innerHTML = "";
         if (!q) {
@@ -919,7 +915,6 @@
       addTestToRx(val);
       document.getElementById("customTestInput").value = "";
     }
-
 
     function syncToCloud() {
       if (typeof window.entCloudSave !== "function") return;
@@ -1071,7 +1066,9 @@
           if (data.patients) localStorage.setItem("mohan_ent_patients", JSON.stringify(data.patients));
           if (data.customMeds) localStorage.setItem("mohan_ent_custom_meds", JSON.stringify(data.customMeds));
           if (data.customTests) localStorage.setItem("mohan_ent_custom_tests", JSON.stringify(data.customTests));
+          window.reloadCustomDatabases();
           renderRecords();
+          syncToCloud();
           alert("ডাটা সফলভাবে ইমপোর্ট হয়েছে!");
         } catch {
           alert("ভুল ব্যাকআপ ফাইল।");
@@ -1085,8 +1082,8 @@
       if (!e.target.closest("#testSearchBox")) document.getElementById("testDropdown").style.display = "none";
     });
 
-    setupAutocomplete(document.getElementById("medSearchInput"), document.getElementById("medDropdown"), medicineDB, addMedicineToRx);
-    setupAutocomplete(document.getElementById("testSearchInput"), document.getElementById("testDropdown"), testDB, addTestToRx);
+    setupAutocomplete(document.getElementById("medSearchInput"), document.getElementById("medDropdown"), () => medicineDB, addMedicineToRx);
+    setupAutocomplete(document.getElementById("testSearchInput"), document.getElementById("testDropdown"), () => testDB, addTestToRx);
     renderRecords();
   </script>
 </body>
